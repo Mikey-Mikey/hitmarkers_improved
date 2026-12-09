@@ -30,7 +30,7 @@ local last_menu = nil
 local function OpenHitmarkersMenu()
     if IsValid( last_menu ) then last_menu:Close() end
 
-    window = vgui.Create( "DFrame" )
+    local window = vgui.Create( "DFrame" )
     window:SetSize( ScrW() * 0.3, ScrH() * 0.9 )
     window:Center()
     window:SetTitle("Hitmarker Settings")
