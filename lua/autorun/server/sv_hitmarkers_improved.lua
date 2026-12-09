@@ -11,8 +11,8 @@ local function IsSentient( ent )
     return ent:IsPlayer() or ent:IsNPC() or ent:IsNextBot()
 end
 
--- Small per-attacker target ID, unique across their last 16 targets
-local SLOT_BITS = 4
+-- Small per-attacker target ID, unique across their last 256 targets
+local SLOT_BITS = 8
 local SLOT_COUNT = 2 ^ SLOT_BITS
 
 local function getTargetSlot( attacker, ent )

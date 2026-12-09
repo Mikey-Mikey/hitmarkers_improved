@@ -123,7 +123,7 @@ net.Receive("hitmarkers_improved_hit", function()
     local headshot = net.ReadBool()
     local death = net.ReadBool()
     local hadArmor = net.ReadBool()
-    local entID = net.ReadUInt(4) -- per-attacker target slot, must match SLOT_BITS on the server
+    local entID = net.ReadUInt(8) -- per-attacker target slot, must match SLOT_BITS on the server
     local dmgPos = net.ReadVector()
 
     AddDamageNumber(dmgTook, entID, death, dmgPos)
