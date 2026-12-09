@@ -43,12 +43,21 @@ hook.Add( "EntityTakeDamage", "HitmarkersImproved", function( ent )
 end )
 
 hook.Add( "PostEntityTakeDamage", "HitmarkersImproved", function( ent, dmginfo, took )
-    if not took then return end
     if tookEnt ~= ent then return end
+
+    local tookPreHealth = preHealth
+    local tookHadArmor = hadArmor
+    local tookNpcHeadshot = npcHeadshot
+    tookEnt = nil
+    preHealth = 0
+    hadArmor = false
+    npcHeadshot = false
+
+    if not took then return end
     if not IsSentient( ent ) then return end
 
     local currentHealth = math.max( ent:Health(), 0 )
-    local dmgTook = preHealth - currentHealth
+    local dmgTook = tookPreHealth - currentHealth
     if dmgTook <= 0 then return end
 
     local attacker = dmginfo:GetAttacker()
@@ -61,17 +70,16 @@ hook.Add( "PostEntityTakeDamage", "HitmarkersImproved", function( ent, dmginfo, 
 
     local isHeadshot
     if ent:IsPlayer() then
-        isHeadshot = ent:LastHitGroup() == HITGROUP_HEAD
+        isHeadshot = dmginfo:IsBulletDamage() and ent:LastHitGroup() == HITGROUP_HEAD
     else
-        isHeadshot = npcHeadshot
+        isHeadshot = dmginfo:IsBulletDamage() and tookNpcHeadshot
     end
-    npcHeadshot = false
 
     net.Start( "hitmarkers_improved_hit", true )
     net.WriteUInt( math.min( math.ceil( dmgTook ), 65535 ), 16 )
     net.WriteBool( isHeadshot )
     net.WriteBool( currentHealth <= 0 )
-    net.WriteBool( ent:IsPlayer() and hadArmor or false )
+    net.WriteBool( ent:IsPlayer() and tookHadArmor or false )
     net.WriteUInt( getTargetSlot( attacker, ent ), SLOT_BITS )
     net.WriteVector( dmginfo:IsExplosionDamage() and ent:WorldSpaceCenter() or dmginfo:GetDamagePosition() )
     net.Send( attacker )
