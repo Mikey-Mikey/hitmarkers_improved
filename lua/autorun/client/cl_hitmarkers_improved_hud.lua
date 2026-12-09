@@ -126,6 +126,11 @@ net.Receive("hitmarkers_improved_hit", function()
     local entID = net.ReadUInt(4) -- per-attacker target slot, must match SLOT_BITS on the server
     local dmgPos = net.ReadVector()
 
+    if not cfg.markersEnabled or not dmgPos then return end
+    -- a nil/NaN position would error in HUDPaint every frame and never expire
+    if dmgPos.x ~= dmgPos.x or dmgPos.y ~= dmgPos.y or dmgPos.z ~= dmgPos.z
+        or math.abs( dmgPos.x ) == math.huge or math.abs( dmgPos.y ) == math.huge or math.abs( dmgPos.z ) == math.huge then return end
+
     AddDamageNumber(dmgTook, entID, death, dmgPos)
 
     -- Multiple hits in one frame (shotgun pellets): merge into the last marker
@@ -167,6 +172,7 @@ net.Receive("hitmarkers_improved_hit", function()
         spread = 0,
         lifetime = cfg.markersLifetime,
     } )
+    while #markerHistory > 32 do table.remove( markerHistory, 1 ) end
 
     dmgFrame = FrameNumber()
 end )
@@ -197,7 +203,11 @@ end
 
 local outlineColor = Color( 0, 0, 0 )
 hook.Add("HUDPaint", "HitmarkersImprovedHUD", function()
-    if not cfg.markersEnabled then return end
+    if not cfg.markersEnabled then
+        markerHistory = {}
+        dmgNumTable = {}
+        return
+    end
 
     local markerHistoryCount = #markerHistory
     local dmgNumTableCount = #dmgNumTable
@@ -326,7 +336,7 @@ hook.Add("HUDPaint", "HitmarkersImprovedHUD", function()
         outlineColor.b = numberOutlineColor.b
         outlineColor.a = numberOutlineColor.a * dmgAlpha / 255
 
-        local screenDmgPos = (dmgNumber.dmgPos):ToScreen()
+        local screenDmgPos = worldspaceNumbers and dmgNumber.dmgPos:ToScreen() or nil
 
         local textW, textH = surface.GetTextSize( tostring( dmgNumber.dmg ) )
         if worldspaceNumbers and screenDmgPos.visible then
